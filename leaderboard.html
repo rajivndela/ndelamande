@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard - Teka Teki Multiplayer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{min-height:100vh;background:linear-gradient(135deg,#0f172a,#111827,#1e293b);font-family:'Poppins',sans-serif;display:flex;justify-content:center;align-items:center;padding:16px;}
+.card{width:min(500px,100%);background:rgba(8,15,25,.95);border:1px solid rgba(255,255,255,.08);border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.header{padding:24px;background:linear-gradient(135deg,#0f766e,#15803d);color:#fff;}
+.header h1{font-size:24px;margin-bottom:8px;}
+.header p{font-size:14px;opacity:.9;}
+.content{padding:20px;}
+.lb-item{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;margin-bottom:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;color:#e2e8f0;}
+.lb-item span:first-child{font-weight:700;}
+.rank{color:#38bdf8;margin-right:10px;font-weight:700;}
+.button-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+.button{flex:1 1 140px;padding:14px 18px;border:none;border-radius:16px;background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff;font-weight:700;cursor:pointer;transition:.24s;}
+.button:hover{transform:translateY(-2px);}
+.note{margin-top:14px;font-size:13px;color:#94a3b8;text-align:center;}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>Leaderboard Global</h1>
+        <p>Skor terakhir disimpan otomatis setelah permainan selesai.</p>
+    </div>
+    <div class="content" id="leaderboardList"></div>
+    <div class="button-row">
+        <button class="button" id="restartBtn">Mulai Ulang</button>
+        <button class="button" id="finishBtn">Selesai</button>
+    </div>
+    <div class="note" id="leaderboardNote">Leaderboard akan menampilkan skor terakhir secara realtime.</div>
+</div>
+<script>
+let leaderboardList=document.getElementById('leaderboardList');
+let restartBtn=document.getElementById('restartBtn');
+let finishBtn=document.getElementById('finishBtn');
+let leaderboardNote=document.getElementById('leaderboardNote');
+let STORAGE_SCORE='tete_score';
+let STORAGE_PLAYER='tete_playerName';
+let lastPlayer='';
+let lastScore='';
+
+function loadLeaderboard(){
+    let storedScore=localStorage.getItem(STORAGE_SCORE);
+    let storedPlayer=localStorage.getItem(STORAGE_PLAYER);
+
+    if(storedPlayer && storedScore!==null){
+        leaderboardList.innerHTML=`<div class="lb-item"><span><span class="rank">#1</span>${storedPlayer}</span><span>${parseInt(storedScore,10)||0} pts</span></div>`;
+        leaderboardNote.innerText = 'Skor terakhir disimpan dan ditampilkan secara realtime.';
+        lastPlayer = storedPlayer;
+        lastScore = storedScore;
+        return;
+    }
+
+    leaderboardList.innerHTML=`<div class="lb-item"><span><span class="rank">#1</span>Belum ada pemain</span><span>0 pts</span></div>`;
+    leaderboardNote.innerText = 'Belum ada skor tersimpan. Kembali ke permainan untuk bermain.';
+}
+
+function refreshLeaderboard(){
+    let storedScore=localStorage.getItem(STORAGE_SCORE);
+    let storedPlayer=localStorage.getItem(STORAGE_PLAYER);
+    if(storedPlayer !== lastPlayer || storedScore !== lastScore){
+        loadLeaderboard();
+    }
+}
+
+restartBtn.onclick=()=>{window.location.href='index.html';};
+finishBtn.onclick=()=>{
+    if(window.close){
+        window.close();
+    }
+    window.location.href='index.html';
+};
+
+loadLeaderboard();
+setInterval(refreshLeaderboard, 500);
+</script>
+</body>
+</html>
